@@ -39,6 +39,7 @@ canbus:                   # Required for communication with the Daikin or Rotex 
 
 daikin_rotex_can:
   id: rotext_hpsu
+  language: de
   canbus_id: can_bus
   project_git_hash:
     name: Project Git Hash

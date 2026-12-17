@@ -8,6 +8,7 @@
 #include "esphome/components/api/user_services.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/string_ref.h"
+#include "esphome/core/version.h"
 #include <cstring>
 #include <vector>
 
@@ -20,7 +21,13 @@ namespace daikin_rotex_can {
 class ManifestAction : public api::UserServiceDescriptor {
 public:
     ManifestAction(const char* name, std::vector<const char*> pages)
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+    // From 2026.12 the base class stores the key and has no default constructor
+    : api::UserServiceDescriptor(fnv1_hash(name))
+    , m_name(name)
+#else
     : m_name(name)
+#endif
     , m_pages(std::move(pages))
     , m_key(fnv1_hash(name)) {
     }
@@ -38,12 +45,25 @@ public:
         return msg;
     }
 
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+    // From 2026.12 there is only one execute_service(). The page is always answered when the client
+    // sent a call id, the action only exists to return data.
+    bool execute_service(const api::ExecuteServiceRequest& req, uint32_t action_call_id, bool /*return_response*/) override {
+        return answer(req, action_call_id);
+    }
+#else
     // Called by clients without response support: nothing to do without a call id
     bool execute_service(const api::ExecuteServiceRequest& req) override {
         return req.key == m_key;
     }
 
     bool execute_service(const api::ExecuteServiceRequest& req, uint32_t action_call_id) override {
+        return answer(req, action_call_id);
+    }
+#endif
+
+private:
+    bool answer(const api::ExecuteServiceRequest& req, uint32_t action_call_id) {
         if (req.key != m_key) {
             return false;
         }
@@ -69,7 +89,6 @@ public:
         return true;
     }
 
-private:
     static constexpr const char* PAGE_ARG = "page";
 
     const char* m_name;

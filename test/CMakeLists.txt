@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ESPHome release whose headers are used (fixed, so the tests do not break by themselves)
-set(ESPHOME_GIT_TAG "2026.11.0" CACHE STRING "ESPHome release tag")
+set(ESPHOME_GIT_TAG "2026.12.1" CACHE STRING "ESPHome release tag")
 
 # Google Test
 include(FetchContent)
@@ -29,6 +29,10 @@ if(NOT esphome_src_POPULATED)
     FetchContent_Populate(esphome_src)
 endif()
 set(ESPHOME_INCLUDE_ROOT ${esphome_src_SOURCE_DIR})
+# From 2026.12 ESPHome headers include "defines.h" relative to themselves, which bypasses the include
+# path order below: replace ESPHome's developer defines.h with the minimal one in the fetched sources
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/include/esphome/core/defines.h
+    ${ESPHOME_INCLUDE_ROOT}/esphome/core/defines.h COPYONLY)
 
 # The sources include "esphome/components/daikin_rotex_can/...": provide that path
 set(COMPONENT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../components/daikin_rotex_can)

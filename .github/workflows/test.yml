@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 env:
-  ESPHOME_VERSION: '2026.11.0'
+  ESPHOME_VERSION: '2026.12.1'
 
 jobs:
   unit:
