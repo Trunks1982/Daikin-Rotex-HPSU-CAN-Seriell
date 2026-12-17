@@ -3,7 +3,7 @@
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.en.md) 
 
 # Rotex / Daikin - HPSU CAN/Serial
-**Daikin-Rotex-HPSU-CAN-Serial** ist eine flexible Standalone-Lösung zum Auslesen und Steuern von Rotex/Daikin Luftwärmepumpen über den CAN-Bus und/oder die [serielle Schnittselle](https://github.com/wrfz/esphome-components).
+**Daikin-Rotex-HPSU-CAN-Serial** ist eine flexible Standalone-Lösung zum Auslesen und Steuern von Rotex/Daikin Luftwärmepumpen über den CAN-Bus und/oder die [serielle Schnittselle](https://github.com/Trunks1982/esphome-components).
 Die Steuerung und der Datenzugriff erfolgen wahlweise über den integrierten Webserver oder bequem über Home Assistant bzw. ioBroker.
 Mehrsprachensupport ermöglicht es, alle Sensoren flexibel in der gewünschten Sprache zu definieren.
 
