@@ -8,6 +8,7 @@
 #include "esphome/components/api/user_services.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/string_ref.h"
+#include "esphome/core/version.h"
 #include <cstring>
 #include <vector>
 
@@ -19,11 +20,21 @@ namespace daikin_rotex_can {
 /// "api: actions:" entry.
 class ManifestAction : public api::UserServiceDescriptor {
 public:
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+    // ESPHome 2026.12: the key lives in api::UserServiceDescriptor
+    ManifestAction(const char* name, std::vector<const char*> pages)
+    : api::UserServiceDescriptor(fnv1_hash(name))
+    , m_name(name)
+    , m_pages(std::move(pages))
+    , m_key(fnv1_hash(name)) {
+    }
+#else
     ManifestAction(const char* name, std::vector<const char*> pages)
     : m_name(name)
     , m_pages(std::move(pages))
     , m_key(fnv1_hash(name)) {
     }
+#endif
 
     api::ListEntitiesServicesResponse encode_list_service_response() override {
         api::ListEntitiesServicesResponse msg;
@@ -38,19 +49,24 @@ public:
         return msg;
     }
 
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+    // ESPHome 2026.12: one execute_service(); the caller has already matched req.key and passes
+    // action_call_id 0 for clients without response support (nothing to answer then).
+    bool execute_service(const api::ExecuteServiceRequest& req, uint32_t action_call_id, bool /*return_response*/) override {
+#else
     // Called by clients without response support: nothing to do without a call id
     bool execute_service(const api::ExecuteServiceRequest& req) override {
         return req.key == m_key;
     }
 
     bool execute_service(const api::ExecuteServiceRequest& req, uint32_t action_call_id) override {
+#endif
         if (req.key != m_key) {
             return false;
         }
         if (action_call_id == 0) {
             return true;
         }
-
         // Read like api::get_execute_arg_value<int32_t>(), which is not compiled into every ESPHome
         // version unless the YAML itself defines actions
         int32_t page = -1;

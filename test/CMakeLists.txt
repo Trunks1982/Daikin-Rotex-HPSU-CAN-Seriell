@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ESPHome release whose headers are used (fixed, so the tests do not break by themselves)
-set(ESPHOME_GIT_TAG "2026.11.0" CACHE STRING "ESPHome release tag")
+set(ESPHOME_GIT_TAG "2026.12.1" CACHE STRING "ESPHome release tag")
 
 # Google Test
 include(FetchContent)
@@ -29,6 +29,18 @@ if(NOT esphome_src_POPULATED)
     FetchContent_Populate(esphome_src)
 endif()
 set(ESPHOME_INCLUDE_ROOT ${esphome_src_SOURCE_DIR})
+
+# ArduinoJson (headers only): from ESPHome 2026.12 on, core headers include json_util.h
+FetchContent_Declare(
+    arduinojson_src
+    GIT_REPOSITORY https://github.com/bblanchon/ArduinoJson.git
+    GIT_TAG v7.4.3
+    GIT_SHALLOW TRUE
+)
+FetchContent_GetProperties(arduinojson_src)
+if(NOT arduinojson_src_POPULATED)
+    FetchContent_Populate(arduinojson_src)
+endif()
 
 # The sources include "esphome/components/daikin_rotex_can/...": provide that path
 set(COMPONENT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../components/daikin_rotex_can)
@@ -55,6 +67,7 @@ target_include_directories(hpsu_tests PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include   # minimal esphome/core/defines.h, before ESPHome's own
     ${INCLUDE_ROOT}
     ${ESPHOME_INCLUDE_ROOT}
+    ${arduinojson_src_SOURCE_DIR}/src
     ${COMPONENT_DIR}
 )
 
