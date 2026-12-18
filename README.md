@@ -159,8 +159,7 @@ Getestet mit:
 
 ## Pin Belegung an der Rotex HPSU
 
-![Rotex CAN Anschluss](https://github.com/Trunks1982/Daikin-Rotex-HPSU-CAN/assets/62701386/05c36ae7-ddc9-4a1e-8a73-4559c765f132)
-
+Siehe Rotex / Daikin Handbuch!!
 
 
 ## DIY Platine von (Dornieden)
